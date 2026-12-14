@@ -11,7 +11,7 @@
 # Usage:
 #   tools/local-build.sh ffmpeg                        # one target
 #   tools/local-build.sh ffmpeg libplacebo mpv kodi joystick
-#   tools/local-build.sh --ffmpeg-ref n9.0.2 ffmpeg    # any builder option
+#   tools/local-build.sh --ffmpeg-ref n9.0.3 ffmpeg    # any builder option
 #   tools/local-build.sh --shell                       # shell in the chroot
 #
 # Defaults to --config /work/rk3588-media-stack.ci.ini -j <nproc>.
