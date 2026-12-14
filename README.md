@@ -2,10 +2,10 @@
 
 This repository builds ARM64 `.deb` packages for a ROCK Pi 5B / RK3588 media stack:
 
-- upstream FFmpeg `n9.0.2` + LibreELEC's V4L2 Request, libpostproc and RK3588 HEVC patches
-- upstream mpv `v0.41.0` + the V4L2 Request hwdec commits of [mpv PR #14690](https://github.com/mpv-player/mpv/pull/14690) (`--hwdec=v4l2request`)
-- upstream libplacebo `v7.360.1`
-- upstream Kodi `22.0rc1-Piers` linked against that FFmpeg
+- upstream FFmpeg `n9.0.3` + LibreELEC's V4L2 Request, libpostproc and RK3588 HEVC patches
+- upstream mpv `v0.42.0` + the V4L2 Request hwdec commits of [mpv PR #18948](https://github.com/mpv-player/mpv/pull/18948) (`--hwdec=v4l2request`)
+- upstream libplacebo `v7.387.0`
+- upstream Kodi `22.0rc2-Piers` linked against that FFmpeg
 - optional Kodi `peripheral.joystick`
 
 Everything is built from upstream repositories; the only non-upstream code is a short, pinned list of patch files.
@@ -92,13 +92,13 @@ Actions -> Build RK3588 media stack debs -> Run workflow
 You can override the refs in the workflow form:
 
 ```text
-FFmpeg ref:          git ref (tag/branch/commit), for example n9.0.2
+FFmpeg ref:          git ref (tag/branch/commit), for example n9.0.3
 FFmpeg patch commit: LibreELEC.tv commit or branch the patch files come from, for example master
-mpv ref:             git ref (tag/branch/commit), for example v0.41.0
-Kodi ref:            git ref (tag/branch/commit), for example 22.0rc1-Piers
+mpv ref:             git ref (tag/branch/commit), for example v0.42.0
+Kodi ref:            git ref (tag/branch/commit), for example 22.0rc2-Piers
 ```
 
-Kodi tags have no `v` prefix (`22.0rc1-Piers`, not `v22.0rc1-Piers`).
+Kodi tags have no `v` prefix (`22.0rc2-Piers`, not `v22.0rc2-Piers`).
 
 The generated packages are uploaded as the workflow artifact:
 
@@ -114,10 +114,10 @@ GNU `patch -p1` after checking out `ref`, and the build stops if any patch fails
 
 ```ini
 [ffmpeg]
-ref = n9.0.2
+ref = n9.0.3
 apply_patch = yes
 patch_base_url = https://raw.githubusercontent.com/LibreELEC/LibreELEC.tv/{commit}/packages/multimedia/ffmpeg/patches
-patch_commit = a1d24cae66825c22ba2d6c6013886347a9f66081
+patch_commit = b8419721489674ca9ba2948d82138cfc2590585c
 patches =
     postproc/0001-postproc.patch
     v4l2-request/0001-v4l2-request.patch
@@ -158,14 +158,14 @@ After configure, the builder checks that the `h264_v4l2request` and `hevc_v4l2re
 ### mpv
 
 Upstream mpv only has DRM PRIME interops bound to FFmpeg's DRM hwdevice. The V4L2 Request hwaccels use their own
-`v4l2request` hwdevice, so mpv needs the two commits of upstream PR
-[#14690](https://github.com/mpv-player/mpv/pull/14690) (`philipl/mpv`, branch `v4l2request`), pinned by commit SHA.
+`v4l2request` hwdevice, so mpv needs the three commits of upstream PR
+[#18948](https://github.com/mpv-player/mpv/pull/18948) (`jgabriel98/mpv`), pinned by commit SHA.
 They add the `v4l2request` Meson option, `--hwdec=v4l2request`, and the `v4l2request` /
 `v4l2request-overlay` GPU interops. The builder checks that `mpv --hwdec=help` lists `v4l2request`.
 
 ### Kodi
 
-Kodi 22 tracks FFmpeg 9.0.2 itself and links against the external FFmpeg above (`-DFFMPEG_PATH`),
+Kodi 22 tracks FFmpeg 9.0.3 itself and links against the external FFmpeg above (`-DFFMPEG_PATH`),
 including its libpostproc. Kodi 22 needs SWIG >= 4.5 (Debian 13 has 4.3), so it is configured with
 `-DENABLE_INTERNAL_SWIG=ON`, which builds the SWIG version Kodi pins.
 
@@ -175,14 +175,14 @@ Edit `rk3588-media-stack.ci.ini`:
 
 ```ini
 [ffmpeg]
-ref = n9.0.2
-patch_commit = a1d24cae66825c22ba2d6c6013886347a9f66081
+ref = n9.0.3
+patch_commit = b8419721489674ca9ba2948d82138cfc2590585c
 
 [mpv]
-ref = v0.41.0
+ref = v0.42.0
 
 [kodi]
-ref = 22.0rc1-Piers
+ref = 22.0rc2-Piers
 ```
 
 or pass overrides in the workflow (`--ffmpeg-ref`, `--ffmpeg-patch-commit`, `--mpv-ref`, `--kodi-ref`).

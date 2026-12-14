@@ -16,13 +16,13 @@ Examples:
   ./build_rk3588_media_stack.py --config rk3588-media-stack.ini all
   ./build_rk3588_media_stack.py ffmpeg mpv
   ./build_rk3588_media_stack.py --no-debs --install-direct all
-  ./build_rk3588_media_stack.py --ffmpeg-ref n9.0.2 ffmpeg
+  ./build_rk3588_media_stack.py --ffmpeg-ref n9.0.3 ffmpeg
   ./build_rk3588_media_stack.py --kodi-ref master kodi joystick
 
 Notes:
   - FFmpeg is upstream plus a pinned list of LibreELEC patch files
     (V4L2 Request, libpostproc, RK3588 HEVC), applied with GNU patch.
-  - mpv is upstream plus the V4L2 Request hwdec commits of mpv PR #14690.
+  - mpv is upstream plus the V4L2 Request hwdec commits of mpv PR #18948.
   - "latest" can break. Pin known-good refs in the config or CLI options.
   - Debs produced by this script are local binary packages, not Debian source packages.
 """
@@ -276,19 +276,19 @@ def load_config(path: Path, args: argparse.Namespace) -> Config:
         jobs=jobs,
 
         ffmpeg_repo=get("ffmpeg", "repo"),
-        ffmpeg_ref=args.ffmpeg_ref or get("ffmpeg", "ref", "n9.0.2"),
+        ffmpeg_ref=args.ffmpeg_ref or get("ffmpeg", "ref", "n9.0.3"),
         ffmpeg_patchset=get_patchset("ffmpeg", args.ffmpeg_apply_patch, args.ffmpeg_patch_commit),
         ffmpeg_min_kernel_headers=get("ffmpeg", "min_kernel_headers", ""),
         ffmpeg_package=get("ffmpeg", "package_name", "ffmpeg-v4l2request-rockchip"),
 
         mpv_repo=get("mpv", "repo"),
-        mpv_ref=args.mpv_ref or get("mpv", "ref", "v0.41.0"),
+        mpv_ref=args.mpv_ref or get("mpv", "ref", "v0.42.0"),
         mpv_patchset=get_patchset("mpv", args.mpv_apply_patch, None),
         mpv_package=get("mpv", "package_name", "mpv-v4l2request-rockchip"),
         libplacebo_package=get("mpv", "libplacebo_package", "libplacebo-rockchip"),
 
         kodi_repo=get("kodi", "repo"),
-        kodi_ref=args.kodi_ref or get("kodi", "ref", "22.0rc1-Piers"),
+        kodi_ref=args.kodi_ref or get("kodi", "ref", "22.0rc2-Piers"),
         kodi_package=get("kodi", "package_name", "kodi-v4l2request-rockchip"),
 
         joystick_package=get("kodi", "joystick_package_name", "kodi-v4l2request-peripheral-joystick-rockchip"),
@@ -466,7 +466,7 @@ def pkg_config_modversion(name: str, env: dict[str, str]) -> str | None:
     return result.stdout.strip() or None
 
 
-def ensure_libplacebo(config: Config, minimum: str = "7.360.1") -> None:
+def ensure_libplacebo(config: Config, minimum: str = "7.387.0") -> None:
     env = base_env(config)
     current = pkg_config_modversion("libplacebo", env)
     if current and version_gte(current, minimum):
@@ -547,7 +547,7 @@ def build_libplacebo_from_source(config: Config, minimum: str, *, stage: Path | 
     return git_describe(src)
 
 
-def build_libplacebo(config: Config, minimum: str = "7.360.1") -> None:
+def build_libplacebo(config: Config, minimum: str = "7.387.0") -> None:
     stage = config.build_root / "stage" / "libplacebo"
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True, exist_ok=True)
@@ -824,7 +824,7 @@ def build_mpv(config: Config) -> None:
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True, exist_ok=True)
 
-    ensure_libplacebo(config, minimum="7.360.1")
+    ensure_libplacebo(config, minimum="7.387.0")
 
     git_reset_tree(src)
     git_checkout(config.mpv_repo, src, config.mpv_ref)
@@ -843,7 +843,7 @@ def build_mpv(config: Config) -> None:
     env = base_env(config)
 
     # FFmpeg's V4L2 Request hwaccels use their own hwdevice type. Upstream mpv only has
-    # DRM PRIME interops, so --hwdec=v4l2request comes from the patch (mpv PR #14690),
+    # DRM PRIME interops, so --hwdec=v4l2request comes from the patch (mpv PR #18948),
     # which adds the 'v4l2request' Meson option.
     option_files = [src / "meson.options", src / "meson_options.txt"]
     meson_options = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in option_files if p.exists())
